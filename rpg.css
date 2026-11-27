@@ -1,0 +1,56 @@
+/* 月下暗号 · RPG 层 */
+#rpgHud{position:absolute;top:62px;left:16px;z-index:8;background:rgba(16,15,38,.86);
+  border:1px solid var(--line);border-radius:6px;padding:9px 13px;min-width:196px;
+  font-size:12px;line-height:1.5;pointer-events:none;backdrop-filter:blur(4px)}
+#rpgHud .rpgTitle{color:var(--gold);font-weight:700;letter-spacing:.12em;margin-bottom:5px}
+#rpgHud .rpgLine{display:flex;justify-content:space-between;color:var(--dim)}
+#rpgHud .rpgLine b{color:var(--text);font-weight:600}
+.bar{height:7px;background:#2a2540;border-radius:4px;overflow:hidden;margin:3px 0 7px}
+.bar span{display:block;height:100%;transition:width .35s ease}
+.bar.hp span{background:linear-gradient(90deg,#d63b64,#ff9bb4)}
+.bar.mp span{background:linear-gradient(90deg,#497fd6,#8fe3d0)}
+.bar.exp span{background:linear-gradient(90deg,#8b6bd6,#ffd166)}
+
+#battleScreen{position:absolute;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;
+  padding:20px;background:radial-gradient(ellipse at 50% 40%,rgba(70,45,120,.55),rgba(6,6,18,.94))}
+.battleCard{width:min(760px,100%);max-height:94vh;overflow-y:auto;background:var(--panel2);
+  border:1px solid var(--line);border-radius:10px;padding:24px 28px;
+  box-shadow:0 24px 80px rgba(0,0,0,.7);animation:rise .4s ease-out}
+.battleHead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;
+  border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:18px}
+.battleHead .bt{color:var(--gold);letter-spacing:.2em;font-size:13px}
+.battleHead h2{margin:0;font-size:20px}
+.battleHead .round{color:var(--dim);font-size:12px}
+.enemyRow{display:flex;gap:24px;align-items:center;justify-content:center;margin:8px 0 20px;flex-wrap:wrap}
+.enemySprite{width:112px;height:112px;position:relative;flex:none;
+  background:linear-gradient(150deg,#5b4784,#241b3e);border:3px solid #a78ce0;
+  border-radius:45% 55% 42% 58%;box-shadow:0 0 40px rgba(167,140,224,.45);
+  animation:enemyFloat 2.6s ease-in-out infinite}
+@keyframes enemyFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+.enemySprite::before,.enemySprite::after{content:"";position:absolute;top:38px;width:15px;height:20px;
+  background:#ff9ec4;border-radius:50%;box-shadow:0 0 12px #ff9ec4}
+.enemySprite::before{left:27px}.enemySprite::after{right:27px}
+.enemySprite.hit{animation:enemyHit .28s}
+@keyframes enemyHit{0%,100%{transform:translateX(0)}30%{transform:translateX(-14px);filter:brightness(2)}70%{transform:translateX(12px)}}
+.enemyInfo{min-width:230px;flex:1;max-width:380px}
+.enemyInfo .ename{font-size:17px;color:var(--pink);margin-bottom:7px}
+.enemyInfo .bar{height:11px}
+.enemyInfo .num{font-size:12px;color:var(--dim);display:flex;justify-content:space-between;margin-top:5px}
+.battleLog{height:116px;overflow-y:auto;background:rgba(8,8,22,.65);border:1px solid var(--line);
+  border-radius:6px;padding:11px 14px;font-size:13px;line-height:1.8;color:#ded6ff;margin-bottom:16px}
+.battleLog div{margin-bottom:2px}
+.battleLog .good{color:var(--mint)}.battleLog .bad{color:#ff9bb4}.battleLog .gold{color:var(--gold)}
+.cmdGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.cmd{padding:12px 10px;border:1px solid var(--line);border-radius:6px;background:rgba(255,255,255,.05);
+  color:var(--text);font-size:14px;text-align:left;transition:.18s}
+.cmd:hover:not(:disabled){border-color:var(--lav);background:rgba(185,167,232,.2);transform:translateY(-1px)}
+.cmd:disabled{opacity:.35;cursor:not-allowed}
+.cmd small{display:block;color:var(--dim);font-size:11px;margin-top:3px}
+.cmd .kbd{float:right;color:var(--gold);font-family:Consolas,monospace;font-size:11px}
+.cmd.atk{border-left:3px solid #ff9bb4}.cmd.magic{border-left:3px solid #8fe3d0}
+.cmd.heal{border-left:3px solid #ffd166}.cmd.shard{border-left:3px solid #b9a7e8}
+.battleTip{text-align:center;font-size:11px;color:var(--dim);margin-top:12px}
+.defeatBox{text-align:center;padding:18px 0}
+.defeatBox h3{color:#ff9bb4;font-size:24px;margin:0 0 10px}
+.defeatBox p{color:var(--dim);font-size:13px;line-height:1.8}
+.rpgBadge{margin-top:18px;font-size:11px;letter-spacing:.18em;color:var(--mint)}

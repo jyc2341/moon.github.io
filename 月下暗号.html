@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>月下暗号 · 七夜谜踪 RPG</title>
+<link rel="stylesheet" href="rpg.css">
+<style>
+  :root{
+    --ink:#141326; --panel:rgba(18,18,38,.88); --panel2:rgba(30,28,58,.94);
+    --line:rgba(180,168,255,.28); --lav:#b9a7e8; --gold:#ffd166;
+    --pink:#ff9ec4; --mint:#8fe3d0; --text:#f2edff; --dim:#a9a2c9;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0d0c1c;color:var(--text);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif}
+  button{font-family:inherit;cursor:pointer}
+  .hidden{display:none!important}
+  #app{position:relative;width:100%;height:100%;overflow:hidden}
+
+  /* ---------- 背景与氛围 ---------- */
+  .bg{position:absolute;inset:0;background-image:url('data:image/png;base64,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');
+    background-size:cover;background-position:center;image-rendering:pixelated;
+    transform:scale(1.04);filter:saturate(1.1)}
+  .bg::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(10,9,28,.55),rgba(10,9,28,.25) 40%,rgba(10,9,28,.86))}
+  .stars{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;
+    animation:twinkle 3s ease-in-out infinite;opacity:.7}
+  @keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.9;transform:scale(1.3)}}
+  .petal{position:absolute;top:-20px;width:6px;height:6px;background:var(--pink);
+    border-radius:6px 0 6px 0;opacity:.6;animation:fall linear infinite}
+  @keyframes fall{0%{transform:translate(0,-20px) rotate(0)}100%{transform:translate(90px,105vh) rotate(540deg)}}
+
+  /* ---------- 标题 ---------- */
+  #titleScreen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at 50% 35%,rgba(60,52,110,.25),rgba(8,8,22,.82))}
+  .titleBox{text-align:center;z-index:2;animation:rise .9s ease-out}
+  @keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+  .titleBox .eyebrow{letter-spacing:.5em;font-size:12px;color:var(--lav);margin-bottom:14px}
+  .titleBox h1{font-size:clamp(38px,7vw,76px);margin:0;letter-spacing:.12em;
+    text-shadow:0 0 28px rgba(185,167,232,.6),0 4px 0 rgba(20,18,45,.8)}
+  .titleBox h1 span{color:var(--gold)}
+  .titleBox .sub{margin:12px 0 34px;color:#d7cffa;letter-spacing:.35em;font-size:14px}
+  .menu{display:flex;flex-direction:column;gap:12px;align-items:center}
+  .btn{min-width:230px;padding:13px 26px;border:1px solid var(--line);border-radius:4px;
+    background:rgba(28,26,58,.78);color:var(--text);font-size:15px;letter-spacing:.12em;
+    transition:.2s;backdrop-filter:blur(4px)}
+  .btn:hover{background:rgba(185,167,232,.22);border-color:var(--lav);transform:translateY(-2px)}
+  .btn.primary{background:linear-gradient(100deg,#6a5aa8,#9b7fd6);border-color:#c3b1ff;font-weight:700}
+  .btn.ghost{min-width:150px;padding:9px 16px;font-size:13px}
+  .tipSmall{font-size:11px;color:var(--dim);margin-top:26px;letter-spacing:.1em}
+
+  /* ---------- 游戏 HUD ---------- */
+  #gameScreen{position:absolute;inset:0}
+  .hud{position:absolute;top:0;left:0;right:0;height:58px;display:flex;align-items:center;
+    gap:14px;padding:0 20px;background:linear-gradient(180deg,rgba(10,9,26,.9),rgba(10,9,26,0));z-index:6}
+  .hud .chapterTag{font-size:13px;letter-spacing:.16em;color:var(--gold)}
+  .dots{display:flex;gap:7px}
+  .dot{width:9px;height:9px;border:1px solid var(--lav);border-radius:50%;opacity:.45}
+  .dot.done{background:var(--gold);border-color:var(--gold);opacity:1}
+  .dot.now{background:var(--pink);border-color:var(--pink);opacity:1;box-shadow:0 0 10px var(--pink)}
+  .hud .spacer{flex:1}
+  .stat{font-size:12px;color:var(--dim)}
+  .stat b{color:var(--mint);font-weight:600}
+
+  /* ---------- 视觉小说对话框 ---------- */
+  .portrait{position:absolute;left:6%;bottom:0;height:76%;max-height:520px;image-rendering:pixelated;
+    filter:drop-shadow(0 0 24px rgba(160,140,255,.35));animation:portraitIn .5s ease-out;z-index:3}
+  .portrait.right{left:auto;right:6%;transform:scaleX(-1);animation-name:portraitInR}
+  @keyframes portraitIn{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+  @keyframes portraitInR{from{opacity:0;transform:scaleX(-1) translateX(30px)}to{opacity:1;transform:scaleX(-1)}}
+  .dialogueWrap{position:absolute;left:0;right:0;bottom:0;padding:0 4% 26px;z-index:5}
+  .nameplate{display:inline-block;background:linear-gradient(100deg,#5b4b96,#8c74c8);
+    padding:7px 22px;border-radius:5px 5px 0 0;font-size:14px;letter-spacing:.16em;
+    border:1px solid var(--line);border-bottom:none;margin-left:18px}
+  .dialogue{min-height:132px;background:var(--panel);border:1px solid var(--line);border-radius:6px;
+    padding:22px 26px;font-size:16px;line-height:1.85;cursor:pointer;position:relative;
+    box-shadow:0 12px 44px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+  .dialogue::after{content:"▼";position:absolute;right:22px;bottom:12px;color:var(--lav);
+    font-size:11px;animation:bob 1.3s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+  .skipHint{position:absolute;top:10px;right:22px;font-size:11px;color:var(--dim)}
+
+  /* ---------- 谜题面板 ---------- */
+  #puzzleScreen{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;
+    padding:72px 16px 24px;background:rgba(8,8,22,.53);backdrop-filter:blur(5px)}
+  .puzzleCard{width:min(860px,100%);max-height:100%;overflow-y:auto;background:var(--panel2);
+    border:1px solid var(--line);border-radius:10px;padding:26px 30px 30px;
+    box-shadow:0 20px 70px rgba(0,0,0,.6);animation:rise .45s ease-out}
+  .puzzleCard::-webkit-scrollbar{width:8px}
+  .puzzleCard::-webkit-scrollbar-thumb{background:#6a5aa8;border-radius:8px}
+  .puzzleHead{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);
+    padding-bottom:14px;margin-bottom:20px;flex-wrap:wrap}
+  .puzzleHead .num{color:var(--gold);font-size:13px;letter-spacing:.2em}
+  .puzzleHead h2{margin:0;font-size:22px;letter-spacing:.08em}
+  .puzzleHead .kicker{margin-left:auto;font-size:12px;color:var(--dim)}
+  .clueBox{background:rgba(255,255,255,.045);border-left:3px solid var(--lav);
+    padding:16px 20px;border-radius:0 6px 6px 0;margin-bottom:18px;line-height:1.9;font-size:15px}
+  .clueBox .label{color:var(--lav);font-size:12px;letter-spacing:.18em;display:block;margin-bottom:6px}
+  .mono{font-family:"Courier New",Consolas,monospace;letter-spacing:.12em;font-weight:700}
+  .cipherBig{font-size:clamp(16px,3vw,25px);color:var(--gold);letter-spacing:.16em;
+    word-break:break-all;margin:6px 0;text-shadow:0 0 18px rgba(255,209,102,.3)}
+  .toolBox{background:rgba(10,10,28,.55);border:1px solid var(--line);border-radius:6px;
+    padding:14px 16px;margin-bottom:18px;font-size:13px;line-height:1.9;color:#dcd4ff}
+  .alphaRow{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}
+  .alphaRow span{display:inline-flex;align-items:center;justify-content:center;
+    width:25px;height:25px;background:rgba(255,255,255,.06);border-radius:3px;
+    font-family:Consolas,monospace;font-size:12px}
+  .alphaRow span.hi{background:var(--gold);color:#211c3a;font-weight:700}
+  .morseGrid{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-top:8px}
+  .morseGrid div{background:rgba(255,255,255,.05);border-radius:3px;padding:4px 2px;text-align:center;
+    font-family:Consolas,monospace;font-size:11px}
+  .morseGrid b{color:var(--gold)}
+  .answerRow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+  .answerRow input{flex:1;min-width:200px;padding:13px 16px;border-radius:5px;font-size:16px;
+    background:rgba(8,8,22,.8);border:1px solid var(--line);color:#fff;outline:none;letter-spacing:.08em}
+  .answerRow input:focus{border-color:var(--lav);box-shadow:0 0 0 3px rgba(185,167,232,.15)}
+  .btn.solve{background:linear-gradient(100deg,#5b8f88,#79cfc0);border-color:#a9f0e0;color:#08201d;font-weight:700}
+  .feedback{min-height:24px;margin-top:12px;font-size:14px;color:var(--mint)}
+  .feedback.bad{color:#ff9bb4}
+  .shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .hintArea{margin-top:20px;border-top:1px dashed var(--line);padding-top:14px}
+  .hintText{font-size:13px;color:#e4d9ff;line-height:1.8;margin-top:10px}
+  .hintText:empty{display:none}
+  .hintText b{color:var(--gold)}
+
+  /* 证词选项 */
+  .testimony{list-style:none;padding:0;margin:0 0 18px}
+  .testimony li{background:rgba(255,255,255,.05);border-radius:5px;padding:11px 16px;margin-bottom:8px;
+    display:flex;gap:12px;align-items:center;font-size:14px}
+  .testimony li b{color:var(--pink);min-width:40px}
+  .choices{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:620px){.choices{grid-template-columns:repeat(2,1fr)}.morseGrid{grid-template-columns:repeat(6,1fr)}}
+  .choice{padding:13px 8px;border:1px solid var(--line);border-radius:5px;background:rgba(255,255,255,.05);
+    color:var(--text);font-size:15px;transition:.2s}
+  .choice:hover{border-color:var(--pink);background:rgba(255,158,196,.18)}
+
+  /* 九宫格 */
+  .grid9{display:grid;grid-template-columns:repeat(3,74px);gap:5px;justify-content:center;margin:14px 0 20px}
+  .grid9 div{height:74px;border:1px solid var(--line);border-radius:5px;background:rgba(255,255,255,.05);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+  .grid9 .sym{font-size:22px;color:var(--lav)}
+  .grid9 .val{font-family:Consolas,monospace;font-size:18px;color:var(--gold)}
+  .grid9 .given{color:var(--mint)}
+
+  /* 时间线卡片 */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+  .eventCard{padding:14px 12px;border:1px solid var(--line);border-radius:6px;background:rgba(255,255,255,.055);
+    cursor:pointer;transition:.2s;font-size:14px;line-height:1.5;text-align:center}
+  .eventCard:hover{border-color:var(--pink);transform:translateY(-2px)}
+  .eventCard.picked{opacity:.35;pointer-events:none;border-color:var(--mint)}
+  .seqBox{min-height:46px;border:1px dashed var(--line);border-radius:6px;padding:10px 14px;
+    font-size:13px;line-height:1.8;color:var(--mint)}
+  .seqNum{display:inline-block;width:22px;height:22px;line-height:20px;text-align:center;border-radius:50%;
+    background:var(--gold);color:#211c3a;font-weight:700;margin-right:6px}
+
+  /* 最终四位数 */
+  .dialRow{display:flex;gap:12px;justify-content:center;margin:18px 0}
+  .dial{text-align:center}
+  .dial label{display:block;font-size:12px;color:var(--dim);margin-bottom:7px}
+  .dial input{width:70px;height:70px;text-align:center;font-size:30px;font-family:Consolas,monospace;
+    border-radius:8px;border:1px solid var(--line);background:rgba(8,8,22,.85);color:var(--gold);outline:none}
+  .dial input:focus{border-color:var(--gold)}
+
+  /* ---------- 笔记抽屉 ---------- */
+  #noteDrawer{position:absolute;top:0;right:0;bottom:0;width:min(390px,92vw);z-index:12;
+    background:rgba(16,15,36,.97);border-left:1px solid var(--line);box-shadow:-16px 0 50px rgba(0,0,0,.5);
+    transform:translateX(105%);transition:transform .3s ease;padding:22px;overflow-y:auto}
+  #noteDrawer.open{transform:none}
+  .noteHead{display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:20px}
+  .noteHead h3{margin:0;font-size:18px;letter-spacing:.2em;color:var(--gold)}
+  .closeX{position:absolute;right:0;top:-4px;background:none;border:none;color:var(--dim);font-size:24px}
+  .noteItem{border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:10px;
+    background:rgba(255,255,255,.04)}
+  .noteItem h4{margin:0 0 6px;font-size:14px;color:var(--pink)}
+  .noteItem p{margin:0;font-size:12px;color:var(--dim);line-height:1.7}
+  .noteItem.locked{opacity:.35}
+  .noteFoot{font-size:11px;color:var(--dim);text-align:center;margin-top:20px;line-height:1.8}
+
+  /* ---------- 章节选择 / 结局 ---------- */
+  #mapScreen,#endScreen{position:absolute;inset:0;z-index:10;display:flex;align-items:center;
+    justify-content:center;background:rgba(8,8,22,.86);backdrop-filter:blur(7px);padding:20px}
+  .mapCard{width:min(700px,100%);background:var(--panel2);border:1px solid var(--line);
+    border-radius:10px;padding:28px;text-align:center}
+  .mapCard h2{color:var(--gold);letter-spacing:.15em;margin-top:0}
+  .mapList{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:22px 0}
+  @media(max-width:560px){.mapList{grid-template-columns:1fr}}
+  .mapItem{padding:12px;border:1px solid var(--line);border-radius:5px;background:rgba(255,255,255,.04);
+    text-align:left;font-size:13px;color:var(--text)}
+  .mapItem:disabled{opacity:.32;cursor:not-allowed}
+  .mapItem:not(:disabled):hover{border-color:var(--pink)}
+  .mapItem b{color:var(--gold);display:block;margin-bottom:3px}
+  .endCard{width:min(680px,100%);background:var(--panel2);border:1px solid var(--line);
+    border-radius:10px;padding:34px 30px;text-align:center;animation:rise .8s ease-out}
+  .rank{font-size:88px;line-height:1;color:var(--gold);text-shadow:0 0 35px rgba(255,209,102,.6)}
+  .endStats{display:flex;justify-content:center;gap:26px;flex-wrap:wrap;margin:20px 0;color:var(--dim);font-size:13px}
+  .endStats b{color:var(--mint);font-size:17px;display:block}
+  .endStory{text-align:left;font-size:14px;line-height:2;color:#e8e1ff;background:rgba(255,255,255,.04);
+    border-left:3px solid var(--lav);padding:14px 18px;border-radius:0 6px 6px 0;margin:18px 0 24px}
+  .topRight{position:absolute;top:12px;right:16px;z-index:13}
+  .toast{position:absolute;top:72px;left:50%;transform:translateX(-50%);z-index:20;
+    background:rgba(20,18,44,.95);border:1px solid var(--line);border-radius:5px;
+    padding:10px 20px;font-size:13px;color:var(--gold);animation:rise .3s ease-out}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bg"></div>
+  <div class="stars" id="stars"></div>
+
+  <!-- 标题 -->
+  <section id="titleScreen">
+    <div class="titleBox">
+      <div class="eyebrow">MOONLIT CIPHER · SEVEN NIGHTS</div>
+      <h1>月下<span>暗号</span></h1>
+      <p class="sub">七 夜 谜 踪</p>
+      <div class="menu">
+        <button class="btn primary" id="btnNew">开始新游戏</button>
+        <button class="btn hidden" id="btnContinue">继续旅程</button>
+        <button class="btn" id="btnHelp">游玩说明</button>
+      </div>
+      <p class="tipSmall">点击对话框继续剧情 · 谜题不限时 · 进度自动保存</p>
+    </div>
+  </section>
+
+  <!-- 游戏 -->
+  <section id="gameScreen" class="hidden">
+    <div class="hud">
+      <span class="chapterTag" id="hudChapter">序章</span>
+      <div class="dots" id="hudDots"></div>
+      <span class="spacer"></span>
+      <span class="stat">提示 <b id="hudHints">0</b></span>
+      <span class="stat">失误 <b id="hudMistakes">0</b></span>
+      <span class="topRight"><button class="btn ghost" id="btnNote">📓 笔记</button>
+      <button class="btn ghost" id="btnMenu">☰ 菜单</button></span>
+    </div>
+    <img class="portrait hidden" id="portrait" src="data:image/png;base64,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" alt="角色立绘">
+    <div class="dialogueWrap" id="dialogueWrap">
+      <div class="nameplate" id="speaker">旁白</div>
+      <div class="dialogue" id="dialogue"><span id="dialogueText"></span></div>
+    </div>
+  </section>
+
+  <!-- 谜题 -->
+  <section id="puzzleScreen" class="hidden">
+    <div class="puzzleCard" id="puzzleCard"></div>
+  </section>
+
+  <!-- 笔记 -->
+  <aside id="noteDrawer">
+    <div class="noteHead"><h3>侦 探 笔 记</h3><button class="closeX" id="btnCloseNote">×</button></div>
+    <div id="noteList"></div>
+    <p class="noteFoot">碎片会自动记录在这里<br>按 Esc 也可以关闭</p>
+  </aside>
+
+  <!-- 章节地图 -->
+  <section id="mapScreen" class="hidden">
+    <div class="mapCard">
+      <h2>七 夜 目 录</h2>
+      <div class="mapList" id="mapList"></div>
+      <button class="btn ghost" id="btnMapBack">返回</button>
+    </div>
+  </section>
+
+  <!-- 结局 -->
+  <section id="endScreen" class="hidden">
+    <div class="endCard">
+      <div class="eyebrow" style="color:var(--lav);letter-spacing:.4em">THE END</div>
+      <div class="rank" id="rank">S</div>
+      <h2 style="margin:4px 0 10px">星屑，终于落下</h2>
+      <div class="endStats">
+        <div>使用提示<b id="endHints">0</b></div>
+        <div>答错次数<b id="endMistakes">0</b></div>
+        <div>收集碎片<b id="endFragments">7 / 7</b></div>
+        <div>用时<b id="endTime">—</b></div>
+      </div>
+      <div class="endStory" id="endStory"></div>
+      <div class="menu" style="flex-direction:row;justify-content:center">
+        <button class="btn primary" id="btnReplay">再来一次</button>
+        <button class="btn ghost" id="btnEndMap">章节目录</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ============================================================
+   月下暗号 · 七夜谜踪
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const MORSE = {A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',
+  K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',
+  V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..'};
+
+const PORTRAITS = { '凛':'rin', '纱月':'sayuki', '莲':'ren' };
+const PORTRAIT_DATA = { rin:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAIACAYAAACLn7v6AAAMmklEQVR42u3dLVIzTRiG0awBCQaDRWCQiODxaESq2AFrwEfg2QBkC9lHTKrYQCKbDUAP0NP037mqbvnVB5nMcxT1LhaSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJKn5Ts8ug30/3xBJAACAJAEAAJIEAABIEgAAIEkAAIAkAQAAkgQAAEhSTQf64urOIgOMJAAAAACSAAAAAEgCAAAAIAkAAACAJAAAAACSAAAAAEgCAAAAIDngDrTNBYw3TAKAAUASAAwAkgBgAJAEAAOAJAAYACQBwAAgCQAGAEnzHnhHzkoC4g2VAGAAkAQAA4AkABgAJAHAACAJAAYASQAwAEgCgAFAcuAdeAOEBAAAGAAkAJgBQAKAGQAkAJgBQAKAGQAkAJgBQAKAGQAkB/7rLe+fi84RBYQEAAAYACQAAMAAIAEAAAYACQAAMABIAACAAUACAAAMABIAAGAAkBz4dlYaIMABQgIAAAAAAAkAAAAAACQAAAAAAJAAAAAAAEACAAAAAAAJAAAAAAAEAAAAAAAAEAAAYP7QDgACgCMIAAAAQAAwAAAAAAKAAQAAABAADAAAAIAAYAAAAAAEAAMAAAAgABgAACABwMwfgkkAMAOABAAzAEgAMAOABAAzAEgAMAOABAAzAEgAMAOA1DYA/sGSvv8QDAASABwYAABAAoADAwAASABwYAAAAAkADgwAACABwIEBAAAkADgwAACABAAAAAAAUl8AOFAA8Q/CSABwYAAAAAkADgwAACABAAAAAIAEAAAAAAASAAAAAABIAACA5wMACQAA8HwAII0DgAPl+ZR8PgAQABwYAwAABAAHxgAAAAHAgTEASABwYAwAEgAcGAOABAAHxgAgAcCBMQBIDryZfzBGAoAZACQAmAFAAoAZACQAmAFAAoAZACQAmAFAAoAZAAQAAJgBQAAAgBkABAAAmAFAADAzAAgAZgYAAcDMACAAmBkABAAzA4AAYGYAEADMDAACgJkBQAAwAwAABAAzAABAADADAAAEADMASAAwA4DkwP90YbfNOkfM5w8IAcABMp8/AAQAB8h8/gAQABwgAPj8ASAAOEAA8PkDQABwgADg8weAAOAA+fx9/gAQABwgn7/PHwACwP8doKnPp/RyH9DWf38ASAAAAAAAIAEAAAAAgAQAAAAAAAIAAAAAAAAIAAAAAAAAIAAAAAAAAIAAAAAAAAAAAoA/RLJ2BgAJAAAAAAAkAAAAAACQAAAAAABAAACAAQAAAgAADAAAEAAAYAAAgAAAAAMAAAQAfwjW0kb//QAgAQAAAACABAAAAAAAEgAAAAAACAAAAAAAACAAAAAAAACAAAAAAAAAAAIAAAAAAAAIAGMBcDyEpIW3RXSPNyfRTf33k///xN+v9M+f+vsBQAIAAAAAAAkAAAAAACQAAAAAABAAAAAAAABAAAAAAAAAAAEAAAAAAAAEAAAAAAAAEAAAAAAAAEAAAAAAAAAAAQAAAAAAAAQAAAAAAAAQAAAAAAAAQAAAAAAAAAABAAAAAAAABAAAAAAAABAAAAAAAABAAAAAAAAAAAEAAAAAAAAEAAAAAAAAEAAAAAAAAEAAAAAAAAAAAQAAAAAAAAQAAAAAAAAQAOoGIHWlAcj98wMAAAIAAAAAAAAIAAAAAAAAIAAAAAAAAIAAAAAAAAAAAgAAAAAAAAgAAAAAACQAAAAAAJAA8BsAcgOR+wCO/vsBQAIAAAAAAAkAAAAAACQAAAAAABAAAAAAAABAAAAAAAAAAAEAAAAAAAAEAAAAAAAAEAAA0NI+Nuvoev/9ASABAAAAAIAEAAAAAAASAAAAAAAIAAAAAAAAIAAAAAAAAIAAAAAAAAAAAgAAAAAAAAgQfQHR+wEcfQ68BAAAAAAAEgAAAAAASAAAAAAAIAHAAAAACQAGAABIADAAAEAAAIABAAACAAAMAAAQAABgAACAAAAAAwAABAAAGAAAIAAAwAAAAAEAAAYAAAgAADAAAEAAAIABAAACAAD+sv1yVXQAAIAAAAAAAAAAAgAAAAAAAAgAAAAAAAAgAAAAAAAAgAAAAAAAAAACAAAAAAAACAAAAAAAACAAAMJGOfAAEAAAYAAAgAAAAAMAAAQAABgAACAAAMAAAAABAAAGAAAIAAAwAEgAAAAAACABABAOPAAkAAAAAACQAAAAAABAAgAAAAAACQAAAAAAJAAAAAAAkAAAAAAAQAIAAAAAAAEAAIBw4AEgAAAAAAAAgAAAAAAAAAACgAEAAAAQAAwAAACAAAAARx4AABAAAGAAAIAAAAADAAAEgNH3sVlHV/sBn/r5PWMACAAGAAOAAGAAMAAIAAYAA4AAAAAAGAAEAAAAwAAgAAAAAAAAgAAAAAAAAAACwEgAtD7PGAACgAHAACAAGAAMAAKAAcAAIAAAAAAGAAEAAAAwAAgAAAAAAAAgAAAAAAAAgAAAAAAAAAACAAAAAAAJAAAAAAAkAAAAAACQAAAAAABAAgAAAAAACQAAAAAAJAAAAAAAkACQY8dDiK53AKZ+f98RAAgAAACAAUAAAAAADAACAAAAAAAACAAAAAAAACAAAAAAAACAAAAAAABAAgAAAAAAaSwAav/5AFA3AK1/v10oAQAAAACABAAAAAAAEgAAAAAASAAAAAAAIAEAAAAAgAQAAAAAABIAAAAAAEi9AZD685/fPmVd2G27Xu7Pr/T3AwACAAAAAAAACAAAAAAAACAAAAAAAACAAAAAAAAAAAIAAAAAAAAIAAAAAAAAIAAAAAAAAIAAMO8LkvsApW7qD6Wmtl+usi7156v98weABAAAAAAAEgAAAAAASAAAAAAAIAAAAAAAAIAAAAAAAAAAAgAAAAAAAAgAAAAAAAAgAMy72g9I7gM8+mp//gAQAABgAACAAAAAAwAABAAAGAAAIAAAwAAAAAEAAAYAAAgAADAAAEAAAIABAAAaDQAH3gABAAEAAAYAAAgAADAAAEAAAIABAAACAAAMAAAQAABgAACAAAAAAABAAgAAAAAAqR4gan9BcwMQXt6j6/1A5/79W/9+OfACAAAAAAAACAAAAAAAACAAAAAAAJAAAAAAAEACAAAAAAAJAAAAAAAkAAAAAACQHHh/COYPwfoZIAQAABgAACAAAMAAAAABAAAGAAkAAAAAACQAAAAAAJAAAAAAAEACAAAAAADJgQcAAAAhAQAAAACAAAAAAAAAAAIAAAAAAAAIAAAAAAAAIAAAwAAAAAEAAAYAAAgAADAAAEAAAIQ58AAQAABgAACAAAAAAwAABAAAGAAAIAAAwAAAAAEAAAYAAAgAADAAAEAAAIABAAACgKXteAjR+YwAIAAAAAAGAAEAAAAwAAgAAACAAUAAMAAYAAQAA4ABQAAwABgABAADgAFADryZAUIAMDMACABmBgABwMwAIACYGQAEADMDgABgZgAQAMwMAAKAmQFAADAzAAgAZgYAAcDMACAAmBkAAAAAMwAAAAAAMAMAAAAAADMAAAAAeb+A1w+v0XlJreeV/v4DAAAAMAMAAAAAADMAAAAAADADgAAAADMACAAAMAOAAAAAMwAIAAAwA4AAAAizdr6/AAAAAMwAAAAAAMAMAAAAAADMACAAeIHMACAAeIHMACAAeIHMACAAAMAMAAIAAMwAIAAAwAAAAAEAAAYAAAgAADAAAEAAAIABAAACAAAMAAAQAABgAACAAAAAAwAANC4AgDDfPwAIAAAw3z8ACAAAMN8/AAgAADDfPwAIAAAw3z8ACAAAMN8/AAgAjpT5/gFAADDz/QOAAGDm+wcAAADADAAAAAAAzAAAAAAAwAwAAACAF9AMAAKAF9AMAAKAF9AMAAKAF9AAAAABwAtqDnxLAwAAAGAGAAAAAABmAAAAAABgBgABwAtsAACAAOAFNgAAQADwAhsAACAAeIENAAAQILzg5vk78AKAA2CePwAEAAfAPH8ACAAOgHn+ABAAHADz/AEgADgA5vkDQABwAMzzB4AA4ACY5w8AAcABMM8fAAKAA2CePwAEAAfAPH8ACAAOgHn+ABAAHADz/AEgAADAAAAAAQAABgAACAAAMAAAQAAAhOfX8wAgADggAAAAAAQABwQAAACAAOCAAAAAEgAcEM8PABIAHBDPDwASABwQzw8AAgAAAOD5AaDDPgHPBERRmW7U5gAAAABJRU5ErkJggg==', sayuki:'data:image/png;base64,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', ren:'data:image/png;base64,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' };
+
+const chapters = [
+{
+  id:1, title:'褪色的情书', tag:'第一夜', symbol:'✉',
+  before:[
+    {who:'凛',text:'信封里除了一行字，还有一张对折的便签。墨迹很淡，像被人反复摩挲过。'},
+    {who:'凛',text:'上面写着一段毫无意义的字母：ZKR LV WKH WKLHI。'},
+    {who:'纱月',text:'这是凯撒的影子。有人把每个字母，往后挪了三位。'},
+    {who:'莲',text:'别急着下结论。先想想，谁会想让你知道「小偷是谁」这个问题。',face:'right'},
+    {who:'凛',text:'往后挪三位……那我只要把它往前推回去，就好了。'}
+  ],
+  cipher:'ZKR LV WKH WKLHI',
+  hints:[
+    '凯撒密码：把每个密文字母在字母表里<b>往前数 3 位</b>，就能还原原文。',
+    'Z→W，K→H，R→O。第一个单词是 <b>WHO</b>。',
+    '完整答案是 <b>WHO IS THE THIEF</b>（不区分大小写与空格）。'
+  ],
+  answer:'WHOISTHIEF',
+  after:[
+    {who:'凛',text:'WHO IS THE THIEF……「小偷是谁」？这也叫答案？'},
+    {who:'纱月',text:'它不是名字，是一个问题。第一个匣子只问你，有没有资格继续往下走。'},
+    {who:'旁白',text:'便签背面浮现出一枚刻痕硬币。我把它收进口袋——第一块碎片。'}
+  ],
+  fragment:{name:'刻痕硬币',desc:'边缘有七道刻痕。背面刻着数字 3。碎片提示：位移 3。'}
+},
+{
+  id:2, title:'摩斯的求救', tag:'第二夜', symbol:'📻',
+  before:[
+    {who:'莲',text:'广播室。昨晚十点，有人在这里播放了一段奇怪的录音。',face:'right'},
+    {who:'广播',text:'……滴、滴答、滴——答、滴答、滴……'},
+    {who:'凛',text:'这不是音乐。是摩斯电码。有人在用旧设备求救。'},
+    {who:'纱月',text:'我听出三个短音和……算了，我把纸上的记录给你看。'},
+    {who:'凛',text:'斜杠分开的是单词。得一个字母一个字母地译。'}
+  ],
+  cipher:'. -. / ..- / -. / .- / - / -.. / .- / .-- / -.',
+  hints:[
+    '点是短音「·」，划是长音「−」。对照摩斯表逐个翻译，<b>斜杠表示单词分隔</b>。',
+    '.-. 是 R，..- 是 U，-. 是 N。第一个单词是 <b>RUN</b>。',
+    '答案是 <b>RUN AT DAWN</b>。'
+  ],
+  answer:'RUNATDAWN',
+  after:[
+    {who:'凛',text:'RUN AT DAWN……凌晨出逃？还是在说，等到黎明再行动？'},
+    {who:'莲',text:'旧校舍的广播线十一年没修过。能在这里发信号的人，手里有钥匙。',face:'right'},
+    {who:'旁白',text:'录音带里还压着一张纸片，上面写着「3」。第二块碎片。'}
+  ],
+  fragment:{name:'录音带纸片',desc:'写着数字 3，背面是三个被圈起来的单词位。碎片提示：单词数 3。'}
+},
+{
+  id:3, title:'月亮的日记', tag:'第三夜', symbol:'🌙',
+  before:[
+    {who:'纱月',text:'图书委员的日记本。最后一页被人用密码盖住了。'},
+    {who:'凛',text:'FVS XQM WF UB HUQ CPFQFJNFCFL……旁边只写了一个词：MOON。'},
+    {who:'莲',text:'维吉尼亚。密钥循环使用：MOON、MOON、MOON……',face:'right'},
+    {who:'凛',text:'也就是说，第一个字母按 M 位移，第二个按 O，第三个按 O，第四个按 N。'}
+  ],
+  cipher:'FVS XQM WF UB HUQ CPFQFJNFCFL',
+  key:'MOON',
+  hints:[
+    '维吉尼亚密码：密钥 <b>MOON</b> 循环对齐明文，每个字母按对应密钥字母反向位移。',
+    'F 减 M 等于 T，V 减 O 等于 H，S 减 O 等于 E。开头是 <b>THE</b>。',
+    '答案是 <b>THE KEY IS IN THE OBSERVATORY</b>。'
+  ],
+  answer:'THEKEYISINTHEOBSERVATORY',
+  after:[
+    {who:'凛',text:'钥匙在天文台……旧校舍顶楼那间锁了十年的房间。'},
+    {who:'纱月',text:'十年前，有个人每天都在那里，等一颗不会来的星星。'},
+    {who:'旁白',text:'日记扉页写着「MOON」四个字母，被谁仔细描了金边。第三块碎片。'}
+  ],
+  fragment:{name:'描金日记页',desc:'密钥 MOON 被描了四遍金边。碎片提示：密钥长度 4。'}
+},
+{
+  id:4, title:'四人的证词', tag:'第四夜', symbol:'🗝',
+  before:[
+    {who:'莲',text:'钥匙失踪那天，有四个人在走廊。我把他们的证词记下来了。',face:'right'},
+    {who:'凛',text:'只有一个人说真话？那反而好办——说谎的人，一定会露出破绽。'},
+    {who:'纱月',text:'小心。说谎的人，往往把自己说得很像受害者。'}
+  ],
+  witnesses:[
+    ['汐','犯人是昴。'],
+    ['陆','犯人不是我。'],
+    ['昴','犯人是葵。'],
+    ['葵','犯人不是葵。']
+  ],
+  choices:['汐','陆','昴','葵'],
+  hints:[
+    '昴说「犯人是葵」，葵说「犯人不是葵」。这两句话<b>必有一真一假</b>。',
+    '既然只有一人说真话，那么汐和陆的话一定都是假的。陆说「犯人不是我」是假话，意味着什么？',
+    '犯人是 <b>陆</b>。此时只有葵说了真话。'
+  ],
+  answer:'陆',
+  after:[
+    {who:'凛',text:'陆……你为什么要拿走天文台的钥匙？'},
+    {who:'旁白',text:'陆沉默了很久，只说了一句：「我不是拿走，是替她保管。」'},
+    {who:'莲',text:'那扇门后面，藏着她留下的东西。走吧，别让她等太久。',face:'right'},
+    {who:'旁白',text:'陆的名字在名单上排第二位。第四块碎片。'}
+  ],
+  fragment:{name:'值班名单',desc:'陆的名字被红笔圈在第二个位置。碎片提示：犯人序号 2。'}
+},
+{
+  id:5, title:'星图矩阵', tag:'第五夜', symbol:'✦',
+  before:[
+    {who:'纱月',text:'门上嵌着九颗石头，每颗刻着一个符号。旁边写着一句话。'},
+    {who:'凛',text:'「戴九履一，左三右七，二四为肩，六八为足，五居中央。」这是洛书。'},
+    {who:'莲',text:'九宫格幻方。每行、每列、每条对角线的和都是十五。',face:'right'},
+    {who:'凛',text:'左上角的石头是 8，也就是「六八为足」里的那个八。那整张图就能定下来了。'}
+  ],
+  grid:[['☆','☾','✿'],['◆','⚡','♥'],['✦','◇','★']],
+  given:{'0,0':'8','0,1':'1','1,1':'5'},
+  hints:[
+    '洛书口诀：<b>戴九履一，左三右七，二四为肩，六八为足，五居中央</b>。顶行中间是 1，中心是 5。',
+    '左上角是 8，所以顶行是 8-1-6，底行是 4-9-2。第二列从上到下是 <b>1、5、9</b>。',
+    '答案是 <b>159</b>。'
+  ],
+  answer:'159',
+  after:[
+    {who:'凛',text:'159。门开了一道缝，里面掉出一张旧照片。'},
+    {who:'纱月',text:'照片背面用铅笔写着：1+5+9。她连这种时候都在出题。'},
+    {who:'旁白',text:'第五块碎片：第二列三个数字之和，15。'}
+  ],
+  fragment:{name:'天文台旧照',desc:'背面写着 1+5+9，答案是 15。碎片提示：第二列之和 15。'}
+},
+{
+  id:6, title:'被剪掉的时间线', tag:'第六夜', symbol:'⌛',
+  before:[
+    {who:'莲',text:'值班表被人剪成五条，每条只剩一个事件。',face:'right'},
+    {who:'凛',text:'背面还有五句话，像是在描述先后顺序。得把它们拼回原来的样子。'},
+    {who:'纱月',text:'注意「紧接着」这个词。它比「之后」更挑人。'}
+  ],
+  events:[
+    {id:'m',text:'广播里响起摩斯电码',digit:3},
+    {id:'w',text:'怀表被放到窗台',digit:1},
+    {id:'k',text:'天文台钥匙失踪',digit:7},
+    {id:'b',text:'钟声响了七下',digit:5},
+    {id:'l',text:'走廊的灯熄灭',digit:9}
+  ],
+  rules:[
+    '怀表被放到窗台，正好是第二个事件。',
+    '摩斯电码比怀表更早响起。',
+    '钥匙失踪发生在怀表之后、钟声之前。',
+    '钟声响起之后，紧接着就是灯熄灭。'
+  ],
+  correctOrder:['m','w','k','b','l'],
+  code:'31759',
+  hints:[
+    '先找确定的位置：<b>怀表是第二个</b>。',
+    '摩斯电码比怀表早，所以是第一个。灯在钟声之后紧接着，所以最后两个是钟声、灯灭。',
+    '顺序是 摩斯→怀表→钥匙→钟声→灯灭，数字码 <b>31759</b>。'
+  ],
+  answer:'31759',
+  after:[
+    {who:'凛',text:'灯灭之后，有人摸黑上了顶楼。而那只怀表……是纱月你的东西吧。'},
+    {who:'纱月',text:'……嗯。我把它放在窗台，是想让他知道，我还在等。'},
+    {who:'旁白',text:'五张纸片背面各有一个数字，连起来是 31759。第六块碎片。'}
+  ],
+  fragment:{name:'剪碎的值班表',desc:'五个事件按时间排列后，背面数字连成 31759。'}
+},
+{
+  id:7, title:'星屑之匣', tag:'第七夜', symbol:'★',
+  before:[
+    {who:'旁白',text:'天文台的门终于开了。灰尘在月光里悬浮，像一场迟迟不肯落下的雪。'},
+    {who:'纱月',text:'匣子在这里。四个转盘，每个只能转出一个数字。'},
+    {who:'莲',text:'别急。把前面六个碎片摆出来看看，答案一直都在你手里。',face:'right'},
+    {who:'凛',text:'七夜，七道门。最后这一把锁，要用我自己走过的路来开。'}
+  ],
+  dials:[
+    {label:'① 凯撒的位移',hint:'第一夜 · 刻痕硬币'},
+    {label:'② 摩斯的单词数',hint:'第二夜 · 录音带纸片'},
+    {label:'③ 密钥的长度',hint:'第三夜 · 描金日记页'},
+    {label:'④ 第二列之和的个位',hint:'第五夜 · 天文台旧照'}
+  ],
+  hints:[
+    '四个数字分别来自：第一夜的位移、第二夜的单词数、第三夜的密钥长度、第五夜第二列之和的个位。',
+    '位移是 <b>3</b>，单词数是 <b>3</b>，密钥 MOON 的长度是 <b>4</b>。',
+    '1+5+9=15，个位是 <b>5</b>。最终密码是 <b>3345</b>。'
+  ],
+  answer:'3345',
+  after:[
+    {who:'旁白',text:'咔哒。匣子开了。里面是一张泛黄的合影：四个少年少女站在天文台前，其中一个女孩举着写着「星屑观测日记」的牌子。'},
+    {who:'凛',text:'这是……十年前的校刊社？那个每天等星星的人，是你姐姐？'},
+    {who:'纱月',text:'嗯。她说，星屑不是星星掉下来，是有人把愿望写进纸里，再让它们发光。'},
+    {who:'莲',text:'所以这封信用七道谜题把你引到这里。不是为了找出小偷，是为了让你把校刊继续办下去。',face:'right'},
+    {who:'凛',text:'原来如此。第七口钟不是警报，是开场。'},
+    {who:'旁白',text:'我把那张照片夹进新一期校刊。标题想了很久，最后只写了两个字——星屑。'}
+  ],
+  fragment:{name:'星屑观测日记',desc:'十年前的校刊社留下的最后一本日记。第七块碎片。'}
+}
+];
+
+const PROLOGUE = [
+  {who:'旁白',text:'十月三十一日，月见学园。晚自习的铃声早就响过，走廊却亮着一盏不该亮着的灯。'},
+  {who:'凛',text:'奇怪……校刊的截稿日明明是明天，编辑部怎么空无一人？'},
+  {who:'凛',text:'桌上有一封信。没有署名，只用红笔写着一行字。'},
+  {who:'旁白',text:'「第七口钟响起时，星屑会坠落在旧校舍。——给唯一还愿意读校刊的人。」'},
+  {who:'凛',text:'我是神谷凛，校刊《月见》的主编。如果这封信说的是真的，那一定有人想让我找到它。'},
+  {who:'凛',text:'……那就开始吧。七夜，七道门，对吧。'},
+  {who:'纱月',text:'你果然来了。'},
+  {who:'凛',text:'你是——'},
+  {who:'纱月',text:'月岛纱月，今天刚转来。至于这封信……我建议你不要一个人拆。'},
+  {who:'莲',text:'说这种话的时候，通常是你自己已经拆过了吧，月岛。',face:'right'},
+  {who:'凛',text:'……这两个人，到底知道多少？'}
+];
+
+const EPILOGUE = '十年后，月见学园的校刊室里还挂着那张合影。每一期《月见》的末页，都会印一行小字：「给唯一还愿意读校刊的人。」——而每个读到它的人，都会想起那个把愿望写进纸里的夜晚。';
+
+/* ---------------- 状态与存档 ---------------- */
+const SAVE_KEY = 'moonlit-cipher-save-v1';
+let state = freshState();
+function freshState(){return {chapter:0,solved:[],fragments:[],hintsUsed:0,mistakes:0,hintsShown:{},startTime:Date.now(),finished:false};}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));if(d&&typeof d==='object')return Object.assign(freshState(),d);}catch(e){}return null;}
+
+/* ---------------- 屏幕切换 ---------------- */
+function show(id){['titleScreen','gameScreen','puzzleScreen','mapScreen','endScreen'].forEach(s=>$(s).classList.toggle('hidden',s!==id));}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;$('app').appendChild(t);setTimeout(()=>t.remove(),1900);}
+
+/* ---------------- 氛围 ---------------- */
+(function initAtmosphere(){
+  const s=$('stars');
+  for(let i=0;i<46;i++){const d=document.createElement('div');d.className='star';
+    d.style.left=Math.random()*100+'%';d.style.top=Math.random()*90+'%';
+    d.style.animationDelay=(Math.random()*3)+'s';s.appendChild(d);}
+  const b=$('app');
+  for(let i=0;i<9;i++){const p=document.createElement('div');p.className='petal';
+    p.style.left=Math.random()*100+'%';p.style.animationDuration=(9+Math.random()*9)+'s';
+    p.style.animationDelay=(-Math.random()*12)+'s';b.appendChild(p);}
+})();
+
+/* ---------------- 对话引擎 ---------------- */
+let queue=[], qIndex=0, fullText='', typing=false, typeTimer=null, afterDialogue=null;
+function setPortrait(who,face){
+  const img=$('portrait');
+  const key=PORTRAITS[who];
+  if(!key){img.classList.add('hidden');return;}
+  img.classList.remove('hidden');
+  img.src=PORTRAIT_DATA[key];
+  img.classList.toggle('right',face==='right');
+}
+function showLine(line){
+  $('speaker').textContent=line.who;
+  setPortrait(line.who,line.face);
+  fullText=line.text||'';
+  $('dialogueText').textContent='';
+  typing=true;let i=0;
+  clearInterval(typeTimer);
+  typeTimer=setInterval(()=>{
+    i+=1;$('dialogueText').textContent=fullText.slice(0,i);
+    if(i>=fullText.length){clearInterval(typeTimer);typing=false;}
+  },16);
+}
+function runDialogue(lines,onEnd){
+  queue=lines;qIndex=0;afterDialogue=onEnd;
+  $('dialogueWrap').classList.remove('hidden');
+  $('puzzleScreen').classList.add('hidden');
+  show('gameScreen');
+  showLine(queue[0]);
+}
+function advanceDialogue(){
+  if(typing){clearInterval(typeTimer);$('dialogueText').textContent=fullText;typing=false;return;}
+  qIndex++;
+  if(qIndex<queue.length){showLine(queue[qIndex]);}
+  else if(afterDialogue){const fn=afterDialogue;afterDialogue=null;fn();}
+}
+$('dialogue').addEventListener('click',advanceDialogue);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){$('noteDrawer').classList.remove('open');}
+  if((e.key===' '||e.key==='Enter')&&!$('gameScreen').classList.contains('hidden')&&$('puzzleScreen').classList.contains('hidden')){
+    e.preventDefault();advanceDialogue();
+  }
+});
+
+/* ---------------- HUD / 笔记 ---------------- */
+function updateHUD(){
+  const ch=chapters[state.chapter];
+  $('hudChapter').textContent=state.finished?'尾声':(ch?ch.tag+' · '+ch.title:'序章');
+  $('hudHints').textContent=state.hintsUsed;
+  $('hudMistakes').textContent=state.mistakes;
+  $('hudDots').innerHTML=chapters.map((c,i)=>
+    `<span class="dot ${state.solved.includes(c.id)?'done':(i===state.chapter?'now':'')}"></span>`).join('');
+  renderNotes();
+}
+function renderNotes(){
+  $('noteList').innerHTML=chapters.map(c=>{
+    const got=state.fragments.includes(c.id);
+    return `<div class="noteItem ${got?'':'locked'}">
+      <h4>${got?c.symbol+' '+c.fragment.name:'🔒 未获得的碎片'}</h4>
+      <p>${got?c.fragment.desc:'破解「'+c.title+'」后解锁'}</p></div>`;
+  }).join('')+`<div class="noteItem"><h4>已揭开的答案</h4><p>${state.solved.length?'第 '+state.solved.join('、')+' 夜':'尚无'}</p></div>`;
+}
+$('btnNote').onclick=()=>{$('noteDrawer').classList.toggle('open');};
+$('btnCloseNote').onclick=()=>{$('noteDrawer').classList.remove('open');};
+
+/* ---------------- 流程控制 ---------------- */
+function startNew(){state=freshState();save();runDialogue(PROLOGUE,()=>startChapter(0));}
+function startChapter(index){
+  if(index>=chapters.length){state.finished=true;save();showEnd();return;}
+  state.chapter=index;save();updateHUD();
+  runDialogue(chapters[index].before,()=>openPuzzle(index));
+}
+function openPuzzle(index){
+  const c=chapters[index];
+  show('gameScreen');
+  $('puzzleScreen').classList.remove('hidden');
+  $('dialogueWrap').classList.add('hidden');
+  $('portrait').classList.add('hidden');
+  $('puzzleCard').innerHTML=buildPuzzle(c);
+  $('puzzleCard').scrollTop=0;
+  if(c.id===6)renderTimeline(c);
+  bindPuzzle(c);
+  updateHUD();
+}
+function solvedChapter(){
+  const c=chapters[state.chapter];
+  if(!state.solved.includes(c.id))state.solved.push(c.id);
+  if(!state.fragments.includes(c.id))state.fragments.push(c.id);
+  save();updateHUD();toast('✦ 谜题解开 · 获得「'+c.fragment.name+'」');
+  runDialogue(c.after,()=>startChapter(state.chapter+1));
+}
+function wrong(){
+  state.mistakes++;save();updateHUD();
+  const f=$('feedback');if(f){f.className='feedback bad';f.textContent='✕ 不对。再看看线索，或者点「需要提示」。';}
+  $('puzzleCard').classList.remove('shake');void $('puzzleCard').offsetWidth;$('puzzleCard').classList.add('shake');
+}
+function useHint(c){
+  const shown=state.hintsShown[c.id]||0;
+  if(shown>=c.hints.length){$('hintText').innerHTML='<b>提示已经全部用完了。</b>仔细想想，答案就在前面几夜里。';return;}
+  state.hintsUsed++;state.hintsShown[c.id]=shown+1;save();updateHUD();
+  $('hintText').innerHTML=`<b>提示 ${shown+1}：</b>${c.hints[shown]}`;
+}
+function hintBlock(c){
+  const n=state.hintsShown[c.id]||0;
+  return `<div class="hintArea"><button class="btn ghost" id="btnHint">💡 需要提示${n?'（已看 '+n+'/'+c.hints.length+'）':''}</button>
+    <div class="hintText" id="hintText">${n?`<b>提示 ${n}：</b>${c.hints[n-1]}`:''}</div></div>`;
+}
+function head(c){return `<div class="puzzleHead"><span class="num">${c.tag} / 07</span><h2>${c.symbol} ${c.title}</h2>
+  <span class="kicker">提示 ${state.hintsShown[c.id]||0} 次 · 失误 ${state.mistakes} 次</span></div>`;}
+function answerInput(ph){return `<div class="answerRow"><input id="answer" type="text" autocomplete="off" placeholder="${ph}">
+  <button class="btn solve" id="btnCheck">确认答案 →</button></div><div class="feedback" id="feedback"></div>`;}
+function norm(s){return (s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+
+/* ---------------- 各类谜题界面 ---------------- */
+function buildPuzzle(c){
+  let body='';
+  if(c.id===1){
+    const alpha='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    body=`<div class="clueBox"><span class="label">便签上的文字</span>
+      <div class="cipherBig mono">${c.cipher}</div>
+      由香的笔记写着：「我总把重要的东西，往后推三格。」</div>
+      <div class="toolBox">凯撒位移参考（上排原文 → 下排密文，位移 +3）
+      <div class="alphaRow">${alpha.split('').map(l=>`<span>${l}</span>`).join('')}</div>
+      <div class="alphaRow">${alpha.split('').map((l,i)=>`<span class="${i>=3?'hi':''}">${alpha[(i+3)%26]}</span>`).join('')}</div></div>
+      ${answerInput('输入还原后的句子')}`;
+  }else if(c.id===2){
+    body=`<div class="clueBox"><span class="label">录音抄本</span>
+      <div class="cipherBig mono">${c.cipher}</div>
+      · 表示短音，− 表示长音，/ 表示单词之间的停顿。</div>
+      <div class="toolBox">摩斯对照表（点击字母可听节奏的视觉提示）
+      <div class="morseGrid">${Object.keys(MORSE).map(k=>`<div><b>${k}</b> ${MORSE[k].replace(/\./g,'·').replace(/-/g,'−')}</div>`).join('')}</div></div>
+      ${answerInput('输入破译出的短语')}`;
+  }else if(c.id===3){
+    body=`<div class="clueBox"><span class="label">日记最后一页</span>
+      <div class="cipherBig mono">${c.cipher}</div>
+      页脚写着：<span class="mono" style="color:var(--pink)">KEY = ${c.key}</span></div>
+      <div class="toolBox">维吉尼亚对齐示意：<br>
+      <span class="mono">密文 F V S &nbsp; X Q M &nbsp; W F &nbsp; U B &nbsp; H U Q ...</span><br>
+      <span class="mono" style="color:var(--gold)">密钥 M O O &nbsp; N M O &nbsp; O N &nbsp; M O &nbsp; O N M ...</span><br>
+      每个字母按对应密钥字母反向位移，密钥循环使用。</div>
+      ${answerInput('输入解密后的句子')}`;
+  }else if(c.id===4){
+    body=`<div class="clueBox"><span class="label">四人的证词</span>
+      四句话里，<b>只有一句是真话</b>。谁拿走了天文台的钥匙？</div>
+      <ul class="testimony">${c.witnesses.map(w=>`<li><b>${w[0]}</b><span>「${w[1]}」</span></li>`).join('')}</ul>
+      <div class="choices">${c.choices.map(x=>`<button class="choice" data-choice="${x}">${x}</button>`).join('')}</div>
+      <div class="feedback" id="feedback"></div>`;
+  }else if(c.id===5){
+    body=`<div class="clueBox"><span class="label">九颗刻着符号的石头</span>
+      戴九履一，左三右七，二四为肩，六八为足，五居中央。<br>
+      已知 <span class="mono" style="color:var(--gold)">☆ = 8</span>，每行、每列、对角线之和都是 15。</div>
+      <div class="grid9">${c.grid.map((row,r)=>row.map((sym,col)=>{
+        const g=c.given[r+','+col];
+        return `<div><span class="sym">${sym}</span><span class="val ${g?'given':''}">${g||'?'}</span></div>`;
+      }).join('')).join('')}</div>
+      <div class="clueBox" style="border-left-color:var(--pink)">问题：<b>第二列（从上到下）的三个数字，组成一个三位数是多少？</b></div>
+      ${answerInput('例如 123')}`;
+  }else if(c.id===6){
+    body=`<div class="clueBox"><span class="label">值班表背面的四条线索</span>
+      ${c.rules.map((r,i)=>`${i+1}. ${r}`).join('<br>')}</div>
+      <div class="toolBox">按事件发生顺序，依次点击下方卡片。<br>
+      每张卡片背面都有一个数字，排好后取数字组成密码。</div>
+      <div class="cards" id="cards">${c.events.map(e=>`<div class="eventCard" data-id="${e.id}">${e.text}<br>
+        <span style="color:var(--gold);font-family:Consolas,monospace">数字 ${e.digit}</span></div>`).join('')}</div>
+      <div class="seqBox" id="seq">已选顺序：（尚未选择）</div>
+      <div style="display:flex;gap:10px;margin:12px 0;flex-wrap:wrap">
+        <button class="btn ghost" id="btnUndo">↶ 撤销一步</button>
+        <button class="btn ghost" id="btnClear">清空重排</button>
+        <button class="btn solve" id="btnCheck">确认答案 →</button></div>
+      <div class="feedback" id="feedback"></div>`;
+  }else if(c.id===7){
+    body=`<div class="clueBox"><span class="label">匣子上的四个转盘</span>
+      请把前面六夜留下的碎片，化成四个数字。<br>
+      <span style="color:var(--dim);font-size:13px">① 第一夜 · 刻痕硬币　② 第二夜 · 录音带纸片<br>
+      ③ 第三夜 · 描金日记页　④ 第五夜 · 天文台旧照（1+5+9 的个位）</span></div>
+      <div class="dialRow">${c.dials.map((d,i)=>`<div class="dial"><label>${d.label}<br><span style="font-size:10px">${d.hint}</span></label>
+        <input id="dial${i}" type="number" min="0" max="9" maxlength="1" inputmode="numeric"></div>`).join('')}</div>
+      <div style="text-align:center"><button class="btn solve" id="btnCheck">转动四个转盘 →</button></div>
+      <div class="feedback" id="feedback"></div>`;
+  }
+  return head(c)+body+hintBlock(c);
+}
+
+/* ---------------- 谜题交互 ---------------- */
+let picked=[];
+function renderTimeline(c){
+  picked=[];
+  $('seq').innerHTML='已选顺序：（尚未选择）';
+  document.querySelectorAll('.eventCard').forEach(el=>el.classList.remove('picked'));
+}
+function bindPuzzle(c){
+  const check=()=>{
+    let val='';
+    if(c.id===6)val=picked.map(id=>c.events.find(e=>e.id===id).digit).join('');
+    else if(c.id===7)val=[0,1,2,3].map(i=>$('dial'+i).value).join('');
+    else val=norm($('answer').value);
+    if(val===c.answer){solvedChapter();}else{wrong();}
+  };
+  if($('btnCheck'))$('btnCheck').onclick=check;
+  if($('answer'))$('answer').addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+  if(c.witnesses){
+    document.querySelectorAll('[data-choice]').forEach(btn=>{
+      btn.onclick=()=>{if(btn.dataset.choice===c.answer)solvedChapter();else wrong();};
+    });
+  }
+  if(c.id===6){
+    document.querySelectorAll('.eventCard').forEach(el=>{
+      el.onclick=()=>{
+        if(picked.includes(el.dataset.id))return;
+        picked.push(el.dataset.id);el.classList.add('picked');
+        $('seq').innerHTML=picked.map((id,i)=>{
+          const e=c.events.find(x=>x.id===id);
+          return `<span class="seqNum">${i+1}</span>${e.text} <span style="color:var(--gold)">(${e.digit})</span>`;
+        }).join('　→　');
+      };
+    });
+    $('btnUndo').onclick=()=>{picked.pop();renderTimeline(c);};
+    $('btnClear').onclick=()=>renderTimeline(c);
+  }
+  if(c.id===7){
+    document.querySelectorAll('.dial').forEach(()=>{});
+    [0,1,2,3].forEach(i=>$('dial'+i).addEventListener('keydown',e=>{if(e.key==='Enter')check();}));
+  }
+  $('btnHint').onclick=()=>useHint(c);
+}
+
+/* ---------------- 章节目录 / 结局 ---------------- */
+let screenBeforeMap='gameScreen';
+function openMap(){
+  screenBeforeMap = !$('puzzleScreen').classList.contains('hidden') ? 'puzzleScreen'
+    : (!$('endScreen').classList.contains('hidden') ? 'endScreen' : 'gameScreen');
+  $('noteDrawer').classList.remove('open');
+  $('mapList').innerHTML=chapters.map((c,i)=>{
+    const unlocked=i<=state.chapter||state.solved.includes(c.id);
+    return `<button class="mapItem" data-idx="${i}" ${unlocked?'':'disabled'}>
+      <b>${c.tag} · ${c.symbol} ${c.title}</b>${state.solved.includes(c.id)?'✓ 已破解':(unlocked?'点击重玩':'尚未解锁')}</button>`;
+  }).join('');
+  document.querySelectorAll('.mapItem').forEach(b=>{
+    b.onclick=()=>{if(b.disabled)return;$('mapScreen').classList.add('hidden');startChapter(+b.dataset.idx);};
+  });
+  show('mapScreen');
+}
+function showEnd(){
+  const score=state.hintsUsed+state.mistakes*1.5;
+  const rank=score===0?'S':score<=3?'A':score<=7?'B':'C';
+  $('rank').textContent=rank;
+  $('endHints').textContent=state.hintsUsed;
+  $('endMistakes').textContent=state.mistakes;
+  $('endFragments').textContent=state.fragments.length+' / 7';
+  const sec=Math.floor((Date.now()-state.startTime)/1000);
+  $('endTime').textContent=Math.floor(sec/60)+'分'+(sec%60)+'秒';
+  $('endStory').innerHTML=EPILOGUE;
+  $('endStory').innerHTML+='<br><br><span style="color:var(--gold)">评价：'+({
+    S:'完美的推理。你几乎没有需要任何帮助。',
+    A:'出色的侦探。只有几处小小的迟疑。',
+    B:'不错。你还是把星屑找回来了。',
+    C:'道路有些曲折，但故事的结局由你写下。'
+  })[rank]+'</span>';
+  show('endScreen');
+}
+
+/* ---------------- 按钮绑定 ---------------- */
+$('btnNew').onclick=startNew;
+$('btnContinue').onclick=()=>{
+  if(state.finished){showEnd();return;}
+  updateHUD();
+  runDialogue(chapters[state.chapter].before,()=>openPuzzle(state.chapter));
+};
+$('btnHelp').onclick=()=>toast('点击对话框推进剧情；谜题不限时；提示会记录次数；进度自动保存。');
+$('btnMenu').onclick=openMap;
+$('btnMapBack').onclick=()=>{
+  if(screenBeforeMap==='puzzleScreen'){
+    show('gameScreen');
+    $('puzzleScreen').classList.remove('hidden');
+    $('dialogueWrap').classList.add('hidden');
+  }else if(screenBeforeMap==='endScreen'){
+    show('endScreen');
+  }else{
+    show('gameScreen');
+  }
+};
+$('btnEndMap').onclick=openMap;
+$('btnReplay').onclick=startNew;
+
+/* ---------------- 启动 ---------------- */
+(function boot(){
+  const saved=load();
+  if(saved){$('btnContinue').classList.remove('hidden');}
+  updateHUD();
+})();
+</script>
+<script src="rpg.js"></script>
+</body>
+</html>
